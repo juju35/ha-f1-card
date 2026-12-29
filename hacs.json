@@ -1,0 +1,7 @@
+{
+  "name": "F1 Card",
+  "render_readme": true,
+  "content_in_root": false,
+  "filename": "ha-f1-card.js",
+  "homeassistant": "2024.8.0"
+}
