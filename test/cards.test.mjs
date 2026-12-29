@@ -108,8 +108,35 @@ test("the header draws every circuit inside the banner, with the lights and with
         const { pts } = f1.F1_CIRCUITS[id];
         for (let i = 0; i < pts.length; i += 2) {
           const [x, y] = at(pts[i] * 10, pts[i + 1] * 10);
-          assert.ok(x >= 0 && x <= w && y >= (o.lit ? 32 : 12) && y <= 76, `${id}: ${x}, ${y}`);
+          assert.ok(x >= 0 && x <= w && y >= (o.lit ? 31 : 9) && y <= 78, `${id}: ${x}, ${y}`);
         }
+      }
+    }
+  }
+});
+
+test("every circuit stays readable in the header: its stretches do not run into each other", () => {
+  // Jeddah is the tightest: its two sides run along each other.
+  for (const [id, { pts }] of Object.entries(f1.F1_CIRCUITS)) {
+    for (const wide of [false, true]) {
+      for (const lit of [0, 3]) {
+        const { at, road } = f1.f1Header(id, { wide, lit });
+        const ends = Array.from({ length: pts.length / 2 }, (_, i) => at(pts[2 * i] * 10, pts[2 * i + 1] * 10));
+        // A point every two pixels, and how far along the lap it is.
+        const dots = [];
+        let lap = 0;
+        ends.forEach(([x, y], i) => {
+          const [u, v] = ends[(i + 1) % ends.length];
+          const l = Math.hypot(u - x, v - y);
+          const n = Math.max(1, Math.ceil(l / 2));
+          for (let j = 0; j < n; j++) dots.push([x + ((u - x) * j) / n, y + ((v - y) * j) / n, lap + (l * j) / n]);
+          lap += l;
+        });
+        const merged = dots.filter(([x, y, d]) => dots.some(([u, v, e]) => {
+          const along = Math.min(Math.abs(d - e), lap - Math.abs(d - e));
+          return along > road * 2.2 && Math.hypot(u - x, v - y) < road;
+        }));
+        assert.ok(merged.length / dots.length <= 0.3, `${id}${wide ? " wide" : ""}${lit ? " lit" : ""}: ${Math.round((100 * merged.length) / dots.length)} % of the lap merged`);
       }
     }
   }

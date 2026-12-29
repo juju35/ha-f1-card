@@ -29,14 +29,16 @@ export const F1_STYLES = `
   .ch1 { fill: var(--c1); fill-opacity: var(--o1); shape-rendering: crispEdges; }
   .ch2 { fill: var(--c2); fill-opacity: var(--o2); }
   #f1-gl stop { stop-color: #ff2a1f; }
-  .tk { stroke-linejoin: round; stroke-linecap: round; --k: 1; }
-  .tk.th { --k: .72; }
-  .tk .sh { stroke: var(--sh); stroke-width: calc(9px * var(--k)); opacity: .5; transform: translateY(5px); }
+  .tk { stroke-linejoin: round; stroke-linecap: round; }
+  .tk .sh { stroke: var(--sh); stroke-width: calc(9px * var(--k)); opacity: .5; transform: translateY(calc(2px + 3px * var(--k))); }
   .night .tk .sh { opacity: .8; }
-  .tk .sd { stroke: var(--sd); stroke-width: calc(9.400px * var(--k)); transform: translateY(1.600px); }
+  .tk .sd { stroke: var(--sd); stroke-width: calc(9.400px * var(--k)); transform: translateY(calc(1.600px * var(--k))); }
   .tk .ed { stroke: var(--ed); stroke-width: calc(9.400px * var(--k)); }
   .tk .as { stroke: var(--as); stroke-width: calc(6.800px * var(--k)); }
-  .tk .li { stroke: var(--ln); stroke-width: calc(2.300px * var(--k)); }
+  .tk .li { stroke: var(--ln); stroke-width: calc(1.300px + 1px * var(--k)); }
+  /* A thin road: the colour in a dark outline, no white edge to wash it out. */
+  .tk.fine { --ed: #39404c; --as: #39404c; } .night .tk.fine { --ed: #07090d; --as: #07090d; }
+  .tk.fine .li { stroke-width: 2.700px; }
   .tk .s1, .tk .s2 { stroke: #fff; stroke-width: 4; stroke-linecap: butt; }
   .tk .s2 { stroke: #15181e; stroke-dasharray: 2 2; }
   .cf > path, .pit > path { stroke: var(--po); stroke-width: 1.600; }
