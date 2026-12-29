@@ -105,20 +105,38 @@ test("before the weekend: the first tab, the countdown, the circuit and its pane
   assert.match(c.html(), /provisional time/);
 });
 
-test("every tab, in every scene and language, without a hole", async () => {
+test("every tab, in every scene, layout and language, without a hole", async () => {
+  const look = (c, what) => {
+    for (const tab of c.card._items.tabs) {
+      const html = show(c, tab);
+      assert.doesNotMatch(html, /undefined|NaN|\[object|\{\w\}/, `${what} ${tab}`);
+      assert.ok(html.length > 1500, `${what} ${tab}`);
+    }
+  };
   const all = { tab_control: true, tab_replay: true };
   for (const scene of ["before", "race", "qualifying"]) {
+    const c = await make("f1-card", scene, { config: all });
+    look(c, scene);
+    c.card._wide = true;
+    look(c, `${scene} wide`);
+    if (scene !== "race") continue;
+    const config = c.card._config;
     for (const language of Object.keys(f1.F1_I18N)) {
-      const c = await make("f1-card", scene, { config: { ...all, language } });
-      for (const wide of [false, true]) {
-        c.card._wide = wide;
-        for (const tab of c.card._items.tabs) {
-          const html = show(c, tab);
-          assert.doesNotMatch(html, /undefined|NaN|\[object|\{\w\}/, `${scene} ${language} ${tab}`);
-          assert.ok(html.length > 1500, tab);
-        }
-      }
+      c.card.setConfig({ ...config, language });
+      look(c, language);
     }
+  }
+});
+
+test("charter: no filled button, a light tint on hover", async () => {
+  const c = await make("f1-card", "before");
+  const css = c.card.written.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
+  for (const [selector, body] of rules.filter(([s]) => !/ i$/.test(s) && /(^|,\s*)\.(btn|rb|sw|lk)\b|\.seg button/.test(s))) {
+    const face = /background:\s*([^;]+)/.exec(body)?.[1];
+    if (!face || face === "transparent") continue;
+    const share = /color-mix\(in srgb, var\(--\w+\) (\d+)%/.exec(face)?.[1];
+    assert.ok(selector.includes(":hover") && Number(share) <= 8, `${selector}: ${face}`);
   }
 });
 

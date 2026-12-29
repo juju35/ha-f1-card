@@ -192,7 +192,9 @@ export const writeIfChanged = async (page, path, png) => {
 export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) => {
   const iconMap = iconsFor(icons);
   const browser = await launch();
-  for (const s of shots) {
+  // Several at once, each in a page of its own: most of a shot is spent waiting.
+  const left = [...shots];
+  const one = async (s) => {
     const lang = "en";
     const width = widthFor(tag, s);
     const { hass, config, open } = setup(s, lang);
@@ -203,6 +205,10 @@ export const shoot = async ({ prefix, tag, shots, setup, icons = [], ws = "" }) 
     const png = await page.screenshot({ clip: await cardClip(page, width), animations: "disabled" });
     console.log(`${out}${(await writeIfChanged(page, `${root}${out}`, png)) ? "" : " (unchanged)"}`);
     await page.close();
-  }
+  };
+  const worker = async () => {
+    while (left.length) await one(left.shift());
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
   await browser.close();
 };

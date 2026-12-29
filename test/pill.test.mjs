@@ -21,6 +21,8 @@ const browser = built ? await harness?.launch().catch((err) => {
 }) : null;
 after(() => browser?.close());
 
+// The header alone matters here: one short tab, or most of the run draws tables.
+const SHORT = Object.fromEntries(["live", "info", "results", "teams", "drivers", "progress", "weather", "pits"].map((k) => [`tab_${k}`, false]));
 const VARIANTS = [
   ["f1-card", false, true],
   ["f1-mini-card", false, true],
@@ -40,7 +42,7 @@ test("status pill: whole title beside it, whole label or dot alone, inside the b
               tag,
               zoom,
               ill,
-              ...mock.setup({ scene, theme: "light", config: { animations: false, ...(ill ? {} : { illustration: false }), ...(title ? { title } : {}) } }),
+              ...mock.setup({ scene, theme: "light", config: { ...SHORT, animations: false, ...(ill ? {} : { illustration: false }), ...(title ? { title } : {}) } }),
               label: `${language} ${tag}${zoom ? " zoomed" : ""}${ill ? "" : " classic"} ${scene} ${width}px${title ? " long title" : ""}`,
             })),
           ),
@@ -133,7 +135,7 @@ test("status pill: a title cut by less than a pixel sends it under the subtitle"
   const page = await harness.openServedPage(browser, { theme: "light", width: 400, script: mock.pageScript() });
   const failures = [];
   for (const [scene, title] of [["before", "Formula 1"], ["race", "At home"]]) {
-    const { hass, config } = mock.setup({ scene, theme: "light", config: { animations: false, title } });
+    const { hass, config } = mock.setup({ scene, theme: "light", config: { ...SHORT, animations: false, title } });
     // The card's width a quarter of a pixel at a time: the title ends within a pixel of the room the pill leaves it
     // at a few of them.
     const out = await page.evaluate(
