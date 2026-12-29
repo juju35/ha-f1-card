@@ -34,6 +34,11 @@ test("status pill: whole title beside it, whole label or dot alone, inside the b
   const failures = [];
   const page = await harness.openServedPage(browser, { theme: "light", width: 500, script: mock.pageScript() });
   try {
+    // The mock season once per scene: sent with every case, it took most of the run.
+    const homes = Object.fromEntries(mock.SCENE_NAMES.map((scene) => [scene, mock.setup({ scene }).hass]));
+    await page.evaluate((all) => {
+      window.__homes = all;
+    }, homes);
     for (const width of [190, 245, 300, 400, 460, 500]) {
       for (const language of ["en", "fr", "de", "hu", "el", "ru"]) {
         const cases = mock.SCENE_NAMES.flatMap((scene) =>
@@ -42,7 +47,8 @@ test("status pill: whole title beside it, whole label or dot alone, inside the b
               tag,
               zoom,
               ill,
-              ...mock.setup({ scene, theme: "light", config: { ...SHORT, animations: false, ...(ill ? {} : { illustration: false }), ...(title ? { title } : {}) } }),
+scene,
+              config: { favorite: "LIN", ...SHORT, animations: false, ...(ill ? {} : { illustration: false }), ...(title ? { title } : {}) },
               label: `${language} ${tag}${zoom ? " zoomed" : ""}${ill ? "" : " classic"} ${scene} ${width}px${title ? " long title" : ""}`,
             })),
           ),
@@ -57,10 +63,10 @@ test("status pill: whole title beside it, whole label or dot alone, inside the b
             root.innerHTML = "";
             root.style.width = `${width}px`;
             // Every case at once, each card in a box of its own.
-            const cards = cases.map(({ tag, hass, config }) => {
+            const cards = cases.map(({ tag, scene, config }) => {
               const el = document.createElement(tag);
               el.setConfig({ type: `custom:${tag}`, ...config });
-              el.hass = { ...hass, language, locale: { language }, themes: { darkMode: false }, callService: async () => {}, callWS: window.__ws };
+              el.hass = { ...window.__homes[scene], language, locale: { language }, themes: { darkMode: false }, callService: async () => {}, callWS: window.__ws };
               const box = document.createElement("div");
               box.appendChild(el);
               root.appendChild(box);
