@@ -171,6 +171,15 @@ The drivers and the results are invented; helmets and letters stand for the phot
 | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-before.png" alt="Before the race" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-race.png" alt="During the race" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-pits.png" alt="The favourite driver in the pits" width="320"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-before-dark.png" alt="Before the race, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-race-dark.png" alt="During the race, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-pits-dark.png" alt="The favourite driver in the pits, dark" width="320"> |
 
+### Animations
+
+**Cars on the circuit**: in the live tab each car glides from one position to the next, once a second, in its team's colour; your favourite driver's is larger. With `animations: false`, or when the system asks for reduced motion, they jump from one to the next.
+
+| Cars on the circuit |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-cars.gif" alt="Cars on the circuit" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-cars-dark.gif" alt="Cars on the circuit, dark" width="400"> |
+
 ## How it works
 
 - **Entities**: found in the registry by the integration and their translation key, so that renaming one changes nothing. A tab whose entities are off or empty is hidden
@@ -190,7 +199,7 @@ npm install
 npm run build        # stamps the version of package.json into dist/ha-f1-card.js
 npm run check        # builds and checks the bundle (run in CI)
 npm test             # unit tests
-npm run screenshots  # renders the cards with a mock season into screenshots/
+npm run screenshots  # renders the cards with a mock season into screenshots/ (and the GIFs, needs ffmpeg)
 ```
 
 The source is split into ES modules: the base of the card under `src/shared/`, the card itself under `src/f1-card/`. `npm run build` assembles them (`scripts/bundle.mjs`) into the single file the Marketplace serves.
