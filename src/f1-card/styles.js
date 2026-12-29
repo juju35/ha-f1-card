@@ -4,15 +4,51 @@ export const F1_STYLES = `
         --fl: color-mix(in srgb, var(--primary-text-color) 12%, transparent); --ac: #c62828; --card: var(--ha-card-background, var(--card-background-color, #fff)); }
   .f1.dk { --s1: #ff5a52; --s2: #5aa9ff; --s3: #f5c542; --rd: #474c57; --ac: #ff6b6b; }
   .t-red { --t: var(--ac, #c62828); }
-  /* The scene over the whole banner, faded out behind the title; the road and its kerb run from edge to edge. */
+  /* The circuit at the right of the title, smaller on a narrow card; the kerb runs from edge to edge. */
   .banner .head { padding-right: min(46%, calc(100% - 215px)); }
-  .wide .banner .head { padding-right: 58%; }
-  .scn { position: absolute; inset: 0; background: var(--src) right var(--rx) top 0 / 960px 90px no-repeat;
-         -webkit-mask: linear-gradient(90deg, transparent max(36%, 185px), #000 max(52%, 265px)); mask: linear-gradient(90deg, transparent max(36%, 185px), #000 max(52%, 265px)); }
-  .wide .scn { -webkit-mask: linear-gradient(90deg, transparent 27%, #000 40%); mask: linear-gradient(90deg, transparent 27%, #000 40%); }
-  .road { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; z-index: -1;
-          background: repeating-linear-gradient(270deg, #d8362d 0 6px, #f4f5f7 6px 20px, #d8362d 20px 28px) bottom / 100% 4.500px no-repeat, linear-gradient(#c5c8cd 1px, #6f7682 1px 6px, #5d626c 6px 7px, #5e646e 8px 10px, #4c5059 10px 11px, #6f7682 12px); }
-  .night .road { background: repeating-linear-gradient(270deg, #a83430 0 6px, #bcbec2 6px 20px, #a83430 20px 28px) bottom / 100% 4.500px no-repeat, linear-gradient(#aaacaf 1px, #2b3038 1px 6px, #24282f 6px 7px, #24292f 8px 10px, #1e2228 10px 11px, #2b3038 12px); }
+  .wide .banner .head { padding-right: 45%; }
+  .banner .ground { background: repeating-linear-gradient(90deg, #d8362d 0 14px, #f4f5f7 14px 28px); }
+  .banner.night .ground { background: repeating-linear-gradient(90deg, #a83430 0 14px, #bcbec2 14px 28px); }
+  .trk { position: absolute; right: 0; bottom: 0; width: min(262px, 50%, calc(100% - 210px)); height: 90px; overflow: visible; pointer-events: none;
+         --ln: #d8362d; --ed: #fff; --as: #4a515d; --sd: #7b8696; --sh: #8c97a8; --po: #5a6372; }
+  .wide .trk { width: 420px; }
+  .night .trk { --ln: #ff5a52; --ed: #dfe4ec; --as: #333a47; --sd: #0b0e14; --sh: #04060a; --po: #c9d0db; }
+  /* Clear of the mini card's zoom button. */
+  .banner:has(.zoom) .trk { right: 14px; width: min(262px, 50%, calc(100% - 224px)); }
+  .wide .banner:has(.zoom) .trk { width: 420px; }
+  .trk.f-green { --ln: #2fae55; } .trk.f-amber { --ln: #f2b61a; } .trk.f-red { --ln: #e5332a; }
+  .trk path { fill: none; }
+  @container (max-width: 280px) { .trk { display: none; } }
+  .cloth { position: absolute; right: 0; top: 0; pointer-events: none; --c1: #fff; --o1: .95; --c2: #1d2330; --o2: .16; }
+  .night .cloth { --o1: .04; --c2: #fff; --o2: .13; }
+  /* Under the lights: lighter, they come first. */
+  .cloth.th { opacity: .7; }
+  .cloth.f-green { --c1: #2fae55; } .cloth.f-amber { --c1: #f2b61a; } .cloth.f-red { --c1: #e5332a; }
+  .cloth[class*="f-"], .night .cloth[class*="f-"] { --o1: .27; --c2: #fff; --o2: .24; }
+  .night .cloth[class*="f-"] { --o2: .05; }
+  .ch1 { fill: var(--c1); fill-opacity: var(--o1); shape-rendering: crispEdges; }
+  .ch2 { fill: var(--c2); fill-opacity: var(--o2); }
+  #f1-gl stop { stop-color: #ff2a1f; }
+  .tk { stroke-linejoin: round; stroke-linecap: round; --k: 1; }
+  .tk.th { --k: .72; }
+  .tk .sh { stroke: var(--sh); stroke-width: calc(9px * var(--k)); opacity: .5; transform: translateY(5px); }
+  .night .tk .sh { opacity: .8; }
+  .tk .sd { stroke: var(--sd); stroke-width: calc(9.400px * var(--k)); transform: translateY(1.600px); }
+  .tk .ed { stroke: var(--ed); stroke-width: calc(9.400px * var(--k)); }
+  .tk .as { stroke: var(--as); stroke-width: calc(6.800px * var(--k)); }
+  .tk .li { stroke: var(--ln); stroke-width: calc(2.300px * var(--k)); }
+  .tk .s1, .tk .s2 { stroke: #fff; stroke-width: 4; stroke-linecap: butt; }
+  .tk .s2 { stroke: #15181e; stroke-dasharray: 2 2; }
+  .cf > path, .pit > path { stroke: var(--po); stroke-width: 1.600; }
+  .cf rect { fill: #fff; stroke: #9aa4b2; stroke-width: .5; } .cf g path { fill: #15181e; }
+  .pit rect { fill: #f2b61a; stroke: #15181e; stroke-width: 1.400; }
+  .pit text { fill: #15181e; font-size: 13px; font-weight: 700; letter-spacing: .5px; text-anchor: middle; }
+  .rig > path { stroke: #8d97a6; stroke-width: 3; stroke-linecap: round; }
+  .night .rig > path { stroke: #5b6577; }
+  .rig rect { fill: #171a21; stroke: #0c0e12; stroke-width: .8; } .night .rig rect { stroke: #596274; }
+  .rig > g > circle { fill: #3b4250; } .rig > g.on > circle { fill: #ff2a1f; }
+  .rig > .glow > circle { fill: url(#f1-gl); }
+  .rig .glow { opacity: .45; } .night .rig .glow { opacity: .7; }
   .banner { isolation: isolate; }
   /* Tabs: round icons, the open one with its name; every name on a wide card. */
   .nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 2px; margin: 0 -12px; padding: 10px 12px; border-bottom: 1px solid var(--fl); }
@@ -68,6 +104,7 @@ export const F1_STYLES = `
   .map .ld { stroke: var(--z); stroke-width: 1.500; }
   .sg rect { fill: var(--z); } .sg circle { fill: var(--z); stroke: var(--card); stroke-width: 1.500; } .map .sg text { fill: #fff; }
   .cars circle { stroke: var(--card); stroke-width: 2; }
+  .trk .cars circle { stroke: #fff; stroke-width: 1.500; }
   .cars.mv circle { transition: transform 1s linear; }
   @media (prefers-reduced-motion: reduce) { .cars.mv circle { transition: none; } }
   .bx { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 10px; background: var(--tl); }

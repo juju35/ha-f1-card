@@ -69,11 +69,11 @@ carries the new version, updated together in one commit:
 This builds on other Home Assistant integrations, so keep the `## Supported integrations` section (title verbatim) listing the HA integrations it works on top of, with a link to each.
 
 ## Source layout
-- `src/shared/` (entry `index.js`) holds the base of every card, `src/f1-card/` (entry `index.js`) this one: `data.js` reads the integration's entities, `view-*.js` draw the tabs, `circuit.js` the tracks, `messages.js` translates race control, `art.js` the drivers, logos and header.
+- `src/shared/` (entry `index.js`) holds the base of every card, `src/f1-card/` (entry `index.js`) this one: `data.js` reads the integration's entities, `view-*.js` draw the tabs, `circuit.js` the tracks, `messages.js` translates race control, `art.js` the drivers and logos, `header.js` the header.
 - Both are ES modules concatenated in the order of their entry file by `scripts/bundle.mjs` (called by `scripts/build.mjs`): import lines removed, `export` keywords dropped. Modules share one scope, so keep top-level names unique; a new module must be listed in its entry file.
 - Translations: one file per language in `src/shared/i18n/<lang>.js` (`export default { … };`), gathered by `tables.js` and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 - `circuits-data.js` comes from the F1 Sensor integration (MIT): keep its notice.
-- `scenes/` holds the header's drawings, served by jsDelivr at the version's tag: no other file of the repository is loaded at run time.
+- `header.js` draws the header from the same outlines: the next race's circuit laid flat, the start lights over the last five days, the flag flying behind it, its colour and the cars during a session. No file of the repository is loaded at run time.
 - Tests evaluate the bundle, not a source file.
 
 ## Photos and logos

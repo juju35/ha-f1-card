@@ -7,7 +7,6 @@
 [![Lint](https://github.com/juju35/ha-f1-card/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-f1-card/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-f1-card)](https://github.com/juju35/ha-f1-card/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-f1-card/blob/main/LICENSE)
-[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/ha-f1-card/badge)](https://www.jsdelivr.com/package/gh/juju35/ha-f1-card)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
 
@@ -40,7 +39,7 @@ An illustrated Lovelace card for **Formula 1**, on top of the [F1 Sensor](https:
 - **Replay** (optional): watch a session again, the delay behind the TV, the no spoiler mode, the F1TV access
 - **No spoilers**: with the integration's mode on, nothing of a result shows until you ask for it
 - **Two layouts**: icon tabs on a narrow card, named tabs and two columns from 760 px on
-- **Illustrated header**: the starting grid, two cars racing or a pit stop, by day and by night
+- **Illustrated header**: the circuit of the next race; the five start lights come on one by one over the last five days; during a session the cars move on it and its line takes the flag's colour. A chequered flag flies behind it, in the colour of the track's flag during a session. By day and by night
 - **Mini card**: the header alone; its zoom button opens the full card in place
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
 
@@ -167,10 +166,15 @@ The drivers and the results are invented; helmets and letters stand for the phot
 
 ### F1 mini
 
-| Before the race | During the race | The favourite driver in the pits |
+| Before the race | The last five days |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-before.png" alt="Before the race" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-lights.png" alt="The last five days" width="320"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-before-dark.png" alt="Before the race, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-lights-dark.png" alt="The last five days, dark" width="320"> |
+
+| During the race | Yellow flag | The favourite driver in the pits |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-before.png" alt="Before the race" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-race.png" alt="During the race" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-pits.png" alt="The favourite driver in the pits" width="320"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-before-dark.png" alt="Before the race, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-race-dark.png" alt="During the race, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-pits-dark.png" alt="The favourite driver in the pits, dark" width="320"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-race.png" alt="During the race" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-flag.png" alt="Yellow flag" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-pits.png" alt="The favourite driver in the pits" width="320"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-race-dark.png" alt="During the race, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-flag-dark.png" alt="Yellow flag, dark" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-f1-card/main/screenshots/f1-mini-pits-dark.png" alt="The favourite driver in the pits, dark" width="320"> |
 
 ### Animations
 
@@ -184,11 +188,11 @@ The drivers and the results are invented; helmets and letters stand for the phot
 ## How it works
 
 - **Entities**: found in the registry by the integration and their translation key, so that renaming one changes nothing. A tab whose entities are off or empty is hidden
-- **Cars on the circuit**: the integration's own stream (`f1_sensor/track_map/subscribe`), once a second, only while the live tab is on screen
+- **Cars on the circuit**: the integration's own stream (`f1_sensor/track_map/subscribe`), once a second, only during a session and while the header or the live tab shows them. The header has the first six and your favourite driver
 - **Lap by lap**: asked from the integration when you open it (`f1_sensor/lap_position/session`)
 - **Circuits**: the outlines, corners and activation points come from F1 Sensor (MIT License, © 2025 Niklas V). *Overtake* and *Straight* mark where the overtake and straight modes of 2026 open
 - **Photos and logos**: they belong to Formula 1 and its teams and are not part of this project. Your browser loads them from Formula 1's site, at the addresses the integration gives; turned off, nothing is asked from it
-- **Header**: its drawings come from this repository through [jsDelivr](https://www.jsdelivr.com); without internet access the sky and the track stay
+- **Header**: drawn by the card from the circuit's outline, nothing is loaded for it. With the no spoiler mode on, it has no cars
 - **Race control**: the usual messages are translated, the others stay in English as the FIA wrote them
 
 This project is not affiliated with Formula 1, the FIA or any team.

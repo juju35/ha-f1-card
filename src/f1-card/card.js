@@ -4,14 +4,15 @@ import { rcEsc, rcLoadedTexts, rcMemo } from "../shared/helpers.js";
 import { rcOn } from "../shared/in-place-redraw.js";
 import { ScCard } from "../shared/scene-card.js";
 import { rcZone } from "../shared/zone.js";
-import { f1Badge, f1Broken, f1Face, f1Scene } from "./art.js";
+import { f1Badge, f1Broken, f1Face } from "./art.js";
 import { f1CircuitId, f1Map } from "./circuit.js";
 import { F1_NONE, f1Drivers, f1Entities, f1List, f1Next, f1Num, f1SessionKey, f1Sessions, f1Time, f1Url } from "./data.js";
+import { F1_SKY, f1Cloth, f1Header, f1Lights } from "./header.js";
 import { f1Message, f1RaceName } from "./messages.js";
 import { F1_STYLES } from "./styles.js";
 import { f1TeamKey } from "./team-logos.js";
 import { f1ControlView, f1ReplayView } from "./view-control.js";
-import { f1InfoView, f1ScheduleView, f1WeatherView } from "./view-weekend.js";
+import { F1_FLAGS, f1InfoView, f1ScheduleView, f1WeatherView } from "./view-weekend.js";
 import { f1LiveView, f1PitsView } from "./view-live.js";
 import { f1DriversView, f1ProgressView, f1ResultsView, f1TeamsView } from "./view-season.js";
 
@@ -33,6 +34,8 @@ export const F1_TABS = {
 const F1_SPOILERS = new Set(["live", "results", "teams", "drivers", "progress", "pits", "control"]);
 // From this width on (px), the wide layout; back to the narrow one a little under it.
 const F1_WIDE = 760;
+// The cars on the header's small circuit: the first ones.
+const F1_HEAD_CARS = 6;
 
 export class F1Card extends ScCard {
   static tag = "f1-card";
@@ -274,26 +277,33 @@ export class F1Card extends ScCard {
     }
   }
 
-  // The header: its state, its pill, the line under the title and its scene.
+  // The header: its state, its pill, the line under the title, the lights that are on and the pits' sign.
   _status(m) {
     const name = this._race(m.race.race_name || this._at("sensor.current_session").meeting_name);
     if (m.running || m.replay) {
       const sub = [this._race(this._at("sensor.current_session").meeting_name) || name, this._session(m.session)].filter(Boolean).join(" · ");
-      return { state: m.replay ? "replay" : "live", pill: this._t(m.replay ? "tab_replay" : "tab_live"), sub, scene: m.tab === "pits" ? "pit" : "race" };
+      return { state: m.replay ? "replay" : "live", pill: this._t(m.replay ? "tab_replay" : "tab_live"), sub, pit: m.tab === "pits" };
     }
-    const scene = m.tab === "pits" ? "pit" : "grid";
-    if (m.hidden && F1_SPOILERS.has(m.tab)) return { state: "soon", pill: this._t("no_spoiler"), sub: name, scene };
+    const scene = { pit: m.tab === "pits", lit: f1Lights(m.start, m.now) };
+    if (m.hidden && F1_SPOILERS.has(m.tab)) return { state: "soon", pill: this._t("no_spoiler"), sub: name, ...scene };
     // The race, or the next session from the day before it on.
     const at = m.next && m.next.t - m.now < 864e5 ? m.next.t : m.start;
-    if (at == null || at < m.now) return { state: "off", pill: "", sub: name, scene };
+    if (at == null || at < m.now) return { state: "off", pill: "", sub: name, ...scene };
     const min = Math.round((at - m.now) / 6e4);
     const pill = min < 60 ? this._ago(min, "minute") : min < 48 * 60 ? this._ago(Math.round(min / 60), "hour") : this._ago(Math.floor(min / 1440), "day");
     const when = this._folded() ? this._day(at, { day: "numeric", month: "short" }) : `${this._day(at)}, ${this._clock(at)}`;
-    return { state: "soon", pill, sub: this._wide || this._folded() ? `${name} · ${when}` : name, scene };
+    return { state: "soon", pill, sub: this._wide || this._folded() ? `${name} · ${when}` : name, ...scene };
   }
 
   _scene(m, night) {
-    return f1Scene(m.scene || "grid", night, this._wide);
+    const track = f1Header(this._circuitId(m), { wide: this._wide, lit: m.lit, pit: m.pit });
+    this._track = track;
+    // During a session the line has the flag's colour.
+    const flag = m.running || m.replay ? F1_FLAGS[String(this._val("sensor.track_status") || "").toUpperCase()]?.[1] : null;
+    return {
+      art: `${f1Cloth(this._wide, flag ? ` f-${flag}` : m.lit && !m.pit ? " th" : "")}<svg class="trk${flag ? ` f-${flag}` : ""}" data-k="trk" viewBox="0 0 ${track.w} ${track.h}" width="${track.w}" height="${track.h}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${track.svg}</svg>`,
+      sky: F1_SKY[night ? "night" : "day"],
+    };
   }
 
   // Folded to its header: the mini card before its zoom.
@@ -316,7 +326,7 @@ export class F1Card extends ScCard {
     if (m.hint || !(m.running || m.replay) || m.hidden) return m.hint ? { sub: m.hint } : {};
     const rows = f1List(this._at("sensor.driver_positions").drivers);
     const fav = rows.find((d) => d.tla === m.fav);
-    if (fav?.in_pit && m.isRace) return { sub: `${this._driver(fav.tla).last} · ${this._t("in_pit")}`, scene: "pit" };
+    if (fav?.in_pit && m.isRace) return { sub: `${this._driver(fav.tla).last} · ${this._t("in_pit")}`, pit: true };
     const lap = this._num("sensor.race_lap_count");
     const top = rows.filter((d) => [1, 2].includes(Number(d.current_position))).map((d) => d.tla).join(", ");
     const parts = [lap && m.isRace ? this._t("lap_of", { n: this._fmt(lap), m: this._at("sensor.race_lap_count").total_laps ?? "–" }) : this._session(m.session), top];
@@ -404,18 +414,23 @@ export class F1Card extends ScCard {
   }
 
   // ── The circuit ──
+  // The one of the session under way, once the stream has named it, else of the next race.
+  _circuitId(m) {
+    return f1CircuitId(m.race?.circuit_id, m.running || m.replay ? this._mapSnapshot?.session?.circuit_key : null);
+  }
+
   _circuit(m, labels) {
-    const a = this._mapSnapshot?.session;
-    const id = f1CircuitId(m.race.circuit_id, m.running || m.replay ? a?.circuit_key : null);
+    const id = this._circuitId(m);
     if (!id) return "";
     const map = f1Map(id, { labels, lang: this._lang(), t: (k, v) => this._t(k, v) });
     this._map = map;
     return `<svg class="map" data-k="map" viewBox="0 0 ${map.w} ${map.h}" role="img" aria-label="${rcEsc(m.race.circuit_name || "")}">${map.svg}</svg>`;
   }
 
-  // The cars on the circuit, from the integration's stream, while the live tab is shown.
+  // The cars on the circuit, from the integration's stream, while the header or the live tab draws one during a session.
   _followCars(m) {
-    const wanted = m.tab === "live" && !m.hidden && !m.hint && (m.running || m.replay) && this.isConnected !== false && !this._folded();
+    const drawn = this._config.illustration !== false || (m.tab === "live" && !this._folded());
+    const wanted = drawn && !m.hidden && !m.hint && (m.running || m.replay) && this.isConnected !== false;
     if (!wanted) return this._stopMap();
     this._placeCars();
     if (this._mapSub || !this._hass.connection?.subscribeMessage) return;
@@ -444,18 +459,27 @@ export class F1Card extends ScCard {
     sub?.stop?.();
   }
 
-  // Moves the cars without drawing the card again: they are the card's own nodes (data-rc-own).
+  // Moves the cars without drawing the card again: they are the card's own nodes (data-rc-own). The live tab's circuit
+  // has them all; the header's, small, the first six and the favourite driver's.
   _placeCars() {
-    const svg = this.shadowRoot.querySelector("svg.map");
-    if (!svg || !this._map || !svg.ownerDocument?.createElementNS) return;
+    const cars = this._mapSnapshot?.stale ? [] : f1List(this._mapSnapshot?.drivers).filter((d) => f1Num(d.x) != null && f1Num(d.y) != null && !d.stale && !/off/i.test(d.status || ""));
+    this._carsOn("svg.map", this._map?.at, cars, [6.5, 9]);
+    const first = new Set(f1List(this._at("sensor.driver_positions").drivers).filter((d) => d.tla === this._items.fav || Number(d.current_position) <= F1_HEAD_CARS).map((d) => String(d.racing_number)));
+    this._carsOn("svg.trk", this._track?.at, cars.filter((d) => first.has(String(d.racing_number))), [4, 5.2]);
+  }
+
+  // `radius`: a car's, the favourite driver's.
+  _carsOn(selector, at, cars, radius) {
+    const svg = this.shadowRoot.querySelector(selector);
+    if (!svg || !at || !svg.ownerDocument?.createElementNS) return;
     let layer = svg.querySelector(".cars");
     if (!layer) {
       layer = svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "g");
       layer.setAttribute("class", `cars${this._config.animations === false ? "" : " mv"}`);
       layer.setAttribute("data-rc-own", "");
-      svg.append(layer);
+      // Under the flag and the pits' sign.
+      svg.insertBefore(layer, svg.querySelector(".cf, .pit"));
     }
-    const cars = this._mapSnapshot?.stale ? [] : f1List(this._mapSnapshot?.drivers).filter((d) => f1Num(d.x) != null && f1Num(d.y) != null && !d.stale && !/off/i.test(d.status || ""));
     const seen = new Set();
     for (const d of cars) {
       const n = String(d.racing_number);
@@ -467,9 +491,9 @@ export class F1Card extends ScCard {
         layer.append(dot);
       }
       const who = this._byNumber(n) || {};
-      dot.setAttribute("r", who.code && who.code === this._items.fav ? "9" : "6.5");
+      dot.setAttribute("r", String(radius[who.code && who.code === this._items.fav ? 1 : 0]));
       dot.style.fill = who.color || "#8b929c";
-      const [x, y] = this._map.at(d.x, d.y);
+      const [x, y] = at(d.x, d.y);
       dot.style.transform = `translate(${x}px, ${y}px)`;
     }
     for (const e of [...layer.children]) if (!seen.has(e.getAttribute("data-n"))) e.remove();

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 - 2026-12-29
+
+### Features
+- **New header**, simpler: the circuit of the next race instead of the starting grid, no longer the drawing of the dashboard header.
+- **Start lights**: they come on one by one over the last five days before the race.
+- **During a session**, the header's circuit takes the colour of the flag and the first six cars and your favourite driver's move on it, on the mini card too; a sign marks the pits.
+- **A flag flying behind the circuit**: chequered, then in the colour of the track's flag during a session.
+
+### Performance
+- The header is drawn by the card: nothing is loaded from jsDelivr any more.
+
 ## 1.0.0 - 2026-12-29
 
 ### Features

@@ -1,17 +1,7 @@
-// ── Drivers, teams, tyres and the header's scene ─────────────────────────────
+// ── Drivers, teams and tyres ─────────────────────────────────────────────────
 import { rcEsc } from "../shared/helpers.js";
 import { f1TeamColor, f1Url } from "./data.js";
 import { f1TeamCode, f1TeamLogo } from "./team-logos.js";
-
-// The scenes, drawn for this card and served by jsDelivr from its repository, at the card's version.
-export const F1_SCENES = "https://cdn.jsdelivr.net/gh/juju35/ha-f1-card@__VERSION__/scenes/";
-// How far right of the card's edge a narrow card lets the scene run, so that its cars show (px).
-const F1_SCENE_SHIFT = { grid: 250, race: 240, pit: 190 };
-
-export const f1Scene = (scene, night, wide) => ({
-  art: `<div class="scn" style="--src:url(${F1_SCENES}${scene}-${night ? "night" : "day"}.svg);--rx:${wide ? 0 : -F1_SCENE_SHIFT[scene]}px"></div><div class="road"></div>`,
-  sky: night ? ["#1b2f52", "#0f1f3d"] : ["#eaf5fe", "#b5dbf6"],
-});
 
 // The images that did not load: what the card draws takes their place until the page is loaded again.
 export const f1Broken = new Set();

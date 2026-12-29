@@ -10,6 +10,7 @@ import "./data.js";
 import "./circuit.js";
 import "./messages.js";
 import "./art.js";
+import "./header.js";
 import "./view-weekend.js";
 import "./view-season.js";
 import "./view-live.js";

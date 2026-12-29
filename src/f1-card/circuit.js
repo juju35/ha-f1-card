@@ -3,7 +3,7 @@ import { rcEsc } from "../shared/helpers.js";
 import { F1_CIRCUITS } from "./circuits-data.js";
 
 const F1_MAP_W = 480;
-const f1Round = (v) => Math.round(v * 10) / 10;
+export const f1Round = (v) => Math.round(v * 10) / 10;
 
 // A circuit by its name (`bahrain`) or by its number in the live feed.
 export const f1CircuitId = (id, key) => {
@@ -13,15 +13,16 @@ export const f1CircuitId = (id, key) => {
 // Has its corners and sectors, not the outline alone.
 export const f1CircuitDetailed = (id) => !!F1_CIRCUITS[id]?.tn;
 
-// Metres to the drawing: turned as on television, `pad` px left around for the labels.
-const f1Projection = (c, pad) => {
-  const a = (c.rot * Math.PI) / 180;
-  const turn = (x, y) => [x * Math.cos(a) - y * Math.sin(a), -(x * Math.sin(a) + y * Math.cos(a))];
+// Metres to the drawing: turned as on television, `pad` px left around for the labels. `tilt` flattens it, as seen from the
+// side; `turn`: degrees more.
+export const f1Projection = (c, pad, { w = F1_MAP_W, h = 270, tilt = 1, turn: more = 0 } = {}) => {
+  const a = ((c.rot + more) * Math.PI) / 180;
+  const turn = (x, y) => [x * Math.cos(a) - y * Math.sin(a), -(x * Math.sin(a) + y * Math.cos(a)) * tilt];
   const pts = [];
   for (let i = 0; i < c.pts.length; i += 2) pts.push(turn(c.pts[i], c.pts[i + 1]));
   const [x0, x1, y0, y1] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
-  const k = Math.min((F1_MAP_W - 2 * pad) / (x1 - x0), 270 / (y1 - y0));
-  const left = (F1_MAP_W - (x1 - x0) * k) / 2;
+  const k = Math.min((w - 2 * pad) / (x1 - x0), h / (y1 - y0));
+  const left = (w - (x1 - x0) * k) / 2;
   const at = (x, y) => {
     const [u, v] = turn(x, y);
     return [f1Round(left + (u - x0) * k), f1Round(pad + (v - y0) * k)];
@@ -30,7 +31,7 @@ const f1Projection = (c, pad) => {
 };
 
 // A closed curve through the points (Catmull-Rom), cut at the lines given: one path per part.
-const f1Curves = (pts, cuts) => {
+export const f1Curves = (pts, cuts) => {
   const n = pts.length;
   const p = (i) => pts[((i % n) + n) % n];
   const near = ([x, y]) => pts.reduce((best, q, i) => (Math.hypot(q[0] - x, q[1] - y) < Math.hypot(pts[best][0] - x, pts[best][1] - y) ? i : best), 0);

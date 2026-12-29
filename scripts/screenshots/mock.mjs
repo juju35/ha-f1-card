@@ -73,7 +73,7 @@ export const setup = (s) => {
   };
   const live = s.scene === "race" || s.scene === "qualifying";
   const race = s.scene === "race";
-  const now = race ? START + 0.98 * H : s.scene === "qualifying" ? START - 22.6 * H : s.scene === "spoiler" ? START + 5 * H : NOW;
+  const now = race ? START + 0.98 * H : s.scene === "qualifying" ? START - 22.6 * H : s.scene === "spoiler" ? START + 5 * H : s.days ? START - s.days * 24 * H : NOW;
   const sessions = { first_practice: START - 50.5 * H, second_practice: START - 47 * H, third_practice: START - 26.5 * H, qualifying: START - 23 * H, race: START };
   put("sensor.next_race", iso(START), {
     season: "2027", round: "1", race_name: "Australian Grand Prix", circuit_id: "albert_park", circuit_name: "Albert Park Grand Prix Circuit", circuit_locality: "Melbourne", circuit_country: "Australia",
@@ -135,7 +135,7 @@ export const setup = (s) => {
     put("sensor.pitstops", 22, { cars: Object.fromEntries(order.map((d, i) => [d.number, { tla: d.code, count: 1, stops: race ? [{ lap: 14, pit_stop_time: 2.2 + (i % 5) * 0.2, pit_lane_time: 22.4 + (i % 6) * 0.3 }] : [] }])) });
     put("sensor.tyre_statistics", "SOFT", { deltas: { SOFT: "+0.000", MEDIUM: "+0.412", HARD: "+0.897" }, compounds: Object.fromEntries(["SOFT", "MEDIUM", "HARD"].map((k, i) => [k, { best_times: [{ time: `1:${(19.842 + i * 0.44).toFixed(3)}`, tla: order[i].code }], total_laps: 120 + 90 * i, sets_used: 8 + 3 * i }])) });
     put("sensor.race_lap_count", race ? 32 : "unknown", { total_laps: race ? 58 : null });
-    put("sensor.track_status", "CLEAR");
+    put("sensor.track_status", s.flag ?? "CLEAR");
     put("sensor.straight_mode", "normal_grip");
     put("binary_sensor.safety_car", "off");
     put("binary_sensor.on_track_incident", "off");

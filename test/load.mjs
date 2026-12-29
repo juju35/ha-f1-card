@@ -105,7 +105,7 @@ export const load = ({ now } = {}) => {
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
   const cards = ["f1-card"];
-  const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}\nwindow.__test = { f1Entities, f1Drivers, f1Sessions, f1Next, f1Sky, f1Url, f1Color, f1RaceName, f1Message, f1Plain, f1Map, f1CircuitId, f1CircuitDetailed, F1_CIRCUITS, F1_TABS };\n}\n`)].join("\n");
+  const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}\nwindow.__test = { f1Entities, f1Drivers, f1Sessions, f1Next, f1Sky, f1Url, f1Color, f1RaceName, f1Message, f1Plain, f1Map, f1CircuitId, f1CircuitDetailed, f1Header, f1Lights, F1_CIRCUITS, F1_TABS };\n}\n`)].join("\n");
   return vm.runInContext(
     `${code}
     ({ RC_I18N, F1_I18N, rcLang, rcT, customElements, window, ...window.__test,
