@@ -1,0 +1,27 @@
+{
+  "name": "ha-f1-card",
+  "version": "1.0.0",
+  "description": "Lovelace cards for Formula 1 in Home Assistant: next race, weekend schedule, live timing, results, standings, weather and pit stops",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juju35/ha-f1-card.git"
+  },
+  "bugs": {
+    "url": "https://github.com/juju35/ha-f1-card/issues"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node --check dist/ha-f1-card.js",
+    "test": "node --test test/*.test.mjs",
+    "screenshots": "npm run build && node scripts/screenshots/f1.mjs && node scripts/screenshots/animations.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "acorn": "^8.19.2",
+    "css-tree": "^3.2.1",
+    "playwright": "^1.66.0"
+  }
+}

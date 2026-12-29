@@ -1,0 +1,185 @@
+// The page does not move when a card is drawn again (needs `npm run build`; skipped without Chromium, but not in CI):
+// scrolled to its end, it stays there, although <ha-card> renders its slot after the card's own layout reads. Without the browser's scroll
+// anchoring, which hides the jump in Chromium.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { after, test } from "node:test";
+
+let harness;
+let mock;
+try {
+  harness = await import("../scripts/screenshots/harness.mjs");
+  mock = await import("../scripts/screenshots/mock.mjs");
+} catch {}
+const built = process.env.CI || existsSync(new URL("../dist/ha-f1-card.js", import.meta.url));
+const browser = built ? await harness?.launch().catch((err) => {
+  if (process.env.CI) throw err;
+  return null;
+}) : null;
+after(() => browser?.close());
+
+// Each card as it comes, then with its options that draw more.
+const CASES = ["f1-card", "f1-mini-card"].flatMap((tag) => [["before", {}], ["race", { animations: false }], ["race", { tab_control: true, tab_replay: true }]].map(([scene, options]) => ({ tag, scene, options })));
+
+test("a redraw keeps the scroll position", { skip: !browser && "no Chromium or no build" }, async () => {
+  const page = await harness.openServedPage(browser, { theme: "light", width: 460, script: mock.pageScript() });
+  await page.setViewportSize({ width: 500, height: 400 });
+  for (const { tag, scene, options } of CASES) {
+    const { hass, config } = mock.setup({ scene, config: options });
+    const out = await page.evaluate(
+      async ({ tag, hass, config }) => {
+        const frames = async (n) => {
+          while (n--) await new Promise(requestAnimationFrame);
+        };
+        document.scrollingElement.style.overflowAnchor = "none";
+        const root = document.getElementById("root");
+        root.innerHTML = '<div style="height: 900px"></div>';
+        const el = document.createElement(tag);
+        el.setConfig({ type: `custom:${tag}`, ...config });
+        const update = () => {
+          el._sig = null;
+          el._content = null;
+          el.hass = { ...hass, themes: { darkMode: false }, callService: async () => {}, callWS: window.__ws };
+        };
+        update();
+        root.appendChild(el);
+        await frames(4);
+        window.scrollTo(0, 1e6);
+        await frames(2);
+        const before = [window.scrollY, el.offsetHeight];
+        // Drawn again in place: the same node, without the mark that no markup has.
+        const banner = el.shadowRoot.querySelector(".banner");
+        banner.setAttribute("data-was", "");
+        update();
+        const redrawn = el.shadowRoot.querySelector(".banner") === banner && !banner.hasAttribute("data-was");
+        await frames(4);
+        return { redrawn, before, after: [window.scrollY, el.offsetHeight] };
+      },
+      { tag, hass, config },
+    );
+    assert.ok(out.redrawn && out.before[0] > 0, `${tag}: drawn again, on a scrolled page`);
+    assert.deepEqual(out.after, out.before, tag);
+  }
+  await page.close();
+});
+
+test("an update that shows nothing new leaves the card as it is", { skip: !browser && "no Chromium or no build" }, async () => {
+  const page = await harness.openServedPage(browser, { theme: "light", width: 460, script: mock.pageScript() });
+  for (const { tag, scene, options } of CASES) {
+    const { hass, config } = mock.setup({ scene, config: options });
+    const out = await page.evaluate(
+      async ({ tag, hass, config }) => {
+        const el = document.createElement(tag);
+        el.setConfig({ type: `custom:${tag}`, ...config });
+        // Every number moved by a decimal that no card shows.
+        const update = (off, darkMode = false) => {
+          const states = {};
+          for (const [id, st] of Object.entries(hass.states)) {
+            const n = st.state === "" ? NaN : Number(st.state);
+            states[id] = Number.isFinite(n) ? { ...st, state: String(n + off) } : st;
+          }
+          el.hass = { ...hass, states, themes: { darkMode }, callService: async () => {}, callWS: window.__ws };
+        };
+        update(0);
+        document.getElementById("root").replaceChildren(el);
+        for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+        const inside = () => el.shadowRoot.querySelector(".banner");
+        const first = inside();
+        // A mark that no markup has: gone once the card is written again.
+        first.setAttribute("data-was", "");
+        const deps = el._deps;
+        update(1e-5);
+        const same = inside() === first && first.hasAttribute("data-was");
+        const zooms = el.shadowRoot.querySelectorAll(".zoom").length;
+        const drawnAgain = el._deps !== deps;
+        update(0, true);
+        return { same, drawnAgain, zooms, changed: !inside().hasAttribute("data-was"), kept: inside() === first };
+      },
+      { tag, hass, config },
+    );
+    assert.ok(out.same, `${tag}: the same content, not written again`);
+    assert.ok(out.zooms <= 1, `${tag}: one zoom button`);
+    assert.ok(out.changed, `${tag}: another content, written`);
+    assert.ok(out.kept, `${tag}: written in place, the same nodes`);
+    if (tag === ["f1-card", "f1-mini-card"][0]) assert.ok(out.drawnAgain, `${tag}: the decimal did reach the card`);
+  }
+  await page.close();
+});
+
+test("with the classic header, a page scrolled to its end stays there when the card is drawn", { skip: !browser && "no Chromium or no build" }, async () => {
+  const page = await harness.openServedPage(browser, { theme: "light", width: 460, script: mock.pageScript() });
+  await page.setViewportSize({ width: 500, height: 400 });
+  for (const tag of ["f1-card", "f1-mini-card"]) {
+    const { hass: data, config } = mock.setup({ scene: mock.SCENE_NAMES[0], config: {} });
+    const out = await page.evaluate(
+      async ({ tag, data, config }) => {
+        const frames = async (n) => {
+          while (n--) await new Promise(requestAnimationFrame);
+        };
+        document.scrollingElement.style.overflowAnchor = "none";
+        const root = document.getElementById("root");
+        const above = document.createElement("div");
+        above.style.height = "900px";
+        const hass = { ...data, callService: async () => {}, callWS: window.__ws };
+        // A title as long as the row puts the pill on a line of its own, which it leaves to be measured.
+        const moved = [];
+        for (const width of [300, 400]) {
+          for (const title of [14, 18, 20, 22, 24, 26, 28, 30, 34, 42].map((n) => "A title that is really longer than any card is wide".slice(0, n))) {
+            root.style.width = `${width}px`;
+            const el = document.createElement(tag);
+            el.setConfig({ type: `custom:${tag}`, ...config, illustration: false, title });
+            const update = (darkMode) => {
+              el.hass = { ...hass, themes: { darkMode } };
+            };
+            update(false);
+            root.replaceChildren(above, el);
+            await frames(4);
+            window.scrollTo(0, 1e6);
+            await frames(2);
+            const before = window.scrollY;
+            const look = (step) => window.scrollY < before && moved.push([step, width, title.length, before - window.scrollY]);
+            update(true);
+            look("drawn");
+            await frames(2);
+            el._fitPill();
+            look("measured");
+            if (el.style.minHeight) moved.push("height left");
+          }
+        }
+        return { moved, scrolled: window.scrollY > 0 };
+      },
+      { tag, data, config },
+    );
+    assert.deepEqual(out, { moved: [], scrolled: true }, tag);
+  }
+  await page.close();
+});
+
+test("a drawing in place keeps the nodes and the focus, and binds each listener once", { skip: !browser && "no Chromium or no build" }, async () => {
+  const source = readFileSync(new URL("../src/shared/in-place-redraw.js", import.meta.url), "utf8");
+  const code = source.match(/\/\/ ── In-place redraw ──[\s\S]*?rcMorphChildren\(el, next\.content\);\n\};/)[0].replace(/^export /gm, "");
+  const page = await browser.newPage();
+  await page.addScriptTag({ content: `${code}\nwindow.rc = { rcMorph, rcOn };` });
+  const out = await page.evaluate(() => {
+    const { rcMorph, rcOn } = window.rc;
+    const card = document.body;
+    let taps = 0;
+    const draw = (rows) => {
+      rcMorph(card, rows.map(([id, text]) => `<button data-id="${id}">${text}</button>`).join(""));
+      for (const el of card.querySelectorAll("button:not([data-rc-own])")) rcOn(el, "click", () => (taps += 1));
+    };
+    draw([["a", 1], ["b", 2]]);
+    const b = card.querySelector('[data-id="b"]');
+    b.focus();
+    const own = document.createElement("button");
+    own.setAttribute("data-rc-own", "");
+    card.append(own);
+    draw([["a", 1], ["b", 3]]);
+    draw([["c", 0], ["a", 1], ["b", 4]]);
+    const focused = document.activeElement === b;
+    b.click();
+    return { taps, focused, kept: b.isConnected, own: own.isConnected, text: [...card.children].map((el) => el.textContent).join() };
+  });
+  assert.deepEqual(out, { taps: 1, focused: true, kept: true, own: true, text: "0,1,4," });
+  await page.close();
+});
