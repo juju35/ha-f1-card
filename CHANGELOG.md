@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-29
+
+### Fixes
+- **Every circuit readable in the header**, on a phone too: each one fills its place by its own shape, with a thinner road, or turned a little, where its stretches ran into each other (Baku, Budapest, Jeddah, Monaco, Suzuka, Shanghai, Zandvoort…).
+
 ## 1.1.0 - 2026-12-29
 
 ### Features

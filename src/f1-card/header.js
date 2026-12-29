@@ -4,13 +4,18 @@ import { f1Curves, f1Projection, f1Round } from "./circuit.js";
 
 export const F1_SKY = { day: ["#f6f8fb", "#dfe5ed"], night: ["#232936", "#151a24"] };
 const F1_HEAD_H = 90;
-// The drawing's width, the track's box and its tilt, on a narrow and on a wide card; the box is lower under the lights.
+// The drawing's width and the track's box, on a narrow and on a wide card; the box is lower under the lights.
 const F1_HEAD = {
-  narrow: { w: 262, tilt: 0.55, x: 20, box: [226, 58], lit: [206, 42], step: 20 },
-  wide: { w: 420, tilt: 0.42, x: 70, box: [330, 58], lit: [300, 42], step: 24 },
+  narrow: { w: 262, x: 20, box: [226, 64], lit: [206, 45], step: 20 },
+  wide: { w: 420, x: 70, box: [330, 64], lit: [300, 45], step: 24 },
 };
-// Too thin once tilted: turned along the header instead (degrees), and seen from higher up.
-const F1_TURNED = { jeddah: { turn: -28, tilt: 0.9 } };
+// The circuits whose stretches would run into each other this small: a thinner road (a share of the usual one), and a
+// turn (degrees) where it opens them. The tests measure every circuit.
+const F1_FIT = {
+  americas: { turn: -6 }, bahrain: { road: 0.6 }, baku: { road: 0.5 }, hungaroring: { road: 0.85, turn: 21 }, interlagos: { road: 0.5 }, jeddah: { road: 0.5, turn: -18 },
+  madring: { road: 0.7 }, miami: { road: 0.6, turn: -9 }, monaco: { road: 0.5 }, sepang: { road: 0.5, turn: 36 }, shanghai: { road: 0.5 }, silverstone: { road: 0.6 },
+  spa: { road: 0.8 }, suzuka: { road: 0.5, turn: 15 }, villeneuve: { road: 0.5, turn: 15 }, yas_marina: { road: 0.7 }, zandvoort: { road: 0.5 },
+};
 
 // The lights that are on: one more a day over the last five days before the race.
 const F1_DAY = 864e5;
@@ -77,29 +82,32 @@ export const f1Header = (id, { wide = false, lit = 0, pit = false } = {}) => {
   const c = id ? F1_CIRCUITS[id] : null;
   const [w, h] = lights ? s.lit : s.box;
   const x0 = s.x + (s.box[0] - w) / 2;
-  const y0 = lights ? 33 : 13;
+  const y0 = lights ? 32 : 10;
+  const { road = 1, turn = 0 } = F1_FIT[id] || {};
+  // Under the lights the drawing is smaller, and the road with it.
+  const k = f1Round(Math.max(0.45, lights ? road * 0.72 : road) * 100) / 100;
   let svg = lights ? F1_GLOW : "";
   let at = null;
   let start = [x0 + w / 2, 66];
   if (c) {
-    const p = f1Projection(c, 0, { w, h, tilt: s.tilt, ...F1_TURNED[id] });
+    const p = f1Projection(c, 0, { w, h, flat: true, turn });
     const top = y0 + (h - p.h) / 2;
     const put = ([x, y]) => [f1Round(x0 + x), f1Round(top + y)];
     at = (x, y) => put(p.at(x / 10, y / 10));
     const [{ d }] = f1Curves(p.pts.map(put), []);
-    svg += `<g class="tk${lights ? " th" : ""}">${["sh", "sd", "ed", "as", "li"].map((k) => `<path class="${k}" d="${d}"/>`).join("")}`;
+    svg += `<g class="tk${k < 0.65 ? " fine" : ""}" style="--k:${k}">${["sh", "sd", "ed", "as", "li"].map((k) => `<path class="${k}" d="${d}"/>`).join("")}`;
     // Without a start line in the data, the outline's first point.
     const [a, b] = c.sf ? [at(c.sf[0] * 10, c.sf[1] * 10), at(c.sf[2] * 10, c.sf[3] * 10)] : [put(p.pts[0]), put(p.pts[1])];
     start = c.sf ? [f1Round((a[0] + b[0]) / 2), f1Round((a[1] + b[1]) / 2)] : a;
     // Across the road: along the line given, or square to the first stretch.
     const [dx, dy] = c.sf ? [b[0] - a[0], b[1] - a[1]] : [a[1] - b[1], b[0] - a[0]];
-    const l = (Math.hypot(dx, dy) || 1) / 5;
+    const l = (Math.hypot(dx, dy) || 1) / (2.5 + 2.5 * k);
     const line = `M${f1Round(start[0] - dx / l)} ${f1Round(start[1] - dy / l)}L${f1Round(start[0] + dx / l)} ${f1Round(start[1] + dy / l)}`;
     svg += `<path class="s1" d="${line}"/><path class="s2" d="${line}"/></g>`;
   }
   if (lights) svg += f1Rig(x0 + w / 2, s.step, lights);
   else svg += pit ? f1PitSign(...start, s.w) : f1Chequered(...start);
-  const out = { svg, at, w: s.w, h: F1_HEAD_H };
+  const out = { svg, at, w: s.w, h: F1_HEAD_H, road: 9.4 * k };
   f1HeadCache.set(cached, out);
   return out;
 };

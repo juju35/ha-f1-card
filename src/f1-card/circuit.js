@@ -13,11 +13,22 @@ export const f1CircuitId = (id, key) => {
 // Has its corners and sectors, not the outline alone.
 export const f1CircuitDetailed = (id) => !!F1_CIRCUITS[id]?.tn;
 
-// Metres to the drawing: turned as on television, `pad` px left around for the labels. `tilt` flattens it, as seen from the
-// side; `turn`: degrees more.
-export const f1Projection = (c, pad, { w = F1_MAP_W, h = 270, tilt = 1, turn: more = 0 } = {}) => {
+// Metres to the drawing: turned as on television, `pad` px left around for the labels. `flat`: laid flat, as seen from the
+// side, by what fills the frame; `turn`: degrees more.
+export const f1Projection = (c, pad, { w = F1_MAP_W, h = 270, flat = false, turn: more = 0 } = {}) => {
   const a = ((c.rot + more) * Math.PI) / 180;
-  const turn = (x, y) => [x * Math.cos(a) - y * Math.sin(a), -(x * Math.sin(a) + y * Math.cos(a)) * tilt];
+  const turned = (x, y) => [x * Math.cos(a) - y * Math.sin(a), -(x * Math.sin(a) + y * Math.cos(a))];
+  let tilt = 1;
+  if (flat) {
+    const all = [];
+    for (let i = 0; i < c.pts.length; i += 2) all.push(turned(c.pts[i], c.pts[i + 1]));
+    const span = (k) => Math.max(...all.map((p) => p[k])) - Math.min(...all.map((p) => p[k]));
+    tilt = Math.min(1, Math.max(0.38, (h / w) * (span(0) / span(1))));
+  }
+  const turn = (x, y) => {
+    const [u, v] = turned(x, y);
+    return [u, v * tilt];
+  };
   const pts = [];
   for (let i = 0; i < c.pts.length; i += 2) pts.push(turn(c.pts[i], c.pts[i + 1]));
   const [x0, x1, y0, y1] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
