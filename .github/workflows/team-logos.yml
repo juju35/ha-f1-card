@@ -54,6 +54,9 @@ jobs:
 
       - name: Build and test with the new list
         if: steps.list.outputs.changed == 'true'
+        # Without CI set, the tests that need a browser are skipped: none is installed here.
+        env:
+          CI: ""
         run: |
           npm ci
           npm run check
