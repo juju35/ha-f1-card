@@ -7,6 +7,7 @@
 [![Lint](https://github.com/juju35/ha-f1-card/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-f1-card/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-f1-card)](https://github.com/juju35/ha-f1-card/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-f1-card/blob/main/LICENSE)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/ha-f1-card/badge)](https://www.jsdelivr.com/package/gh/juju35/ha-f1-card)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
 
