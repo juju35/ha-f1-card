@@ -67,13 +67,8 @@ customElements.define("ha-icon", class extends HTMLElement {
   }
 });`;
 
-// The header's scenes: those of this repository, not jsDelivr's. Nothing else is fetched.
-const F1_SCENE = /^https:\/\/cdn\.jsdelivr\.net\/gh\/juju35\/ha-f1-card@[^/]+\/scenes\/([a-z-]+\.svg)$/;
-const localScenes = (page) =>
-  page.route(/^https:/, (route) => {
-    const scene = F1_SCENE.exec(route.request().url());
-    return scene ? route.fulfill({ contentType: "image/svg+xml", body: readFileSync(`${root}scenes/${scene[1]}`, "utf8") }) : route.abort();
-  });
+// Nothing is fetched from the internet: no photo, no logo.
+const offline = (page) => page.route(/^https:/, (route) => route.abort());
 
 const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="utf-8">
 <style>
@@ -102,7 +97,7 @@ export const launch = () =>
 export const openPage = async (browser, { theme, width, icons = {}, label = "", ws = "" }) => {
   const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1100, height: 2600 } });
   page.on("pageerror", (err) => console.error(`pageerror${label ? ` (${label})` : ""}: ${err.message}`));
-  await localScenes(page);
+  await offline(page);
   await page.setContent(pageHtml(theme, width));
   await page.addScriptTag({ content: haElements(icons) + ws });
   await page.addScriptTag({ content: cardJs() });
@@ -114,7 +109,7 @@ export const openPage = async (browser, { theme, width, icons = {}, label = "", 
 export const openServedPage = async (browser, { theme, width, icons = {}, script = "" }) => {
   const page = await browser.newPage({ viewport: { width: 1000, height: 2000 } });
   page.on("pageerror", (err) => console.error(`pageerror: ${err.message}`));
-  await localScenes(page);
+  await offline(page);
   await page.route("http://card.test/**", (route) => {
     const file = new URL(route.request().url()).pathname.slice(1);
     if (file === "index.html") return route.fulfill({ contentType: "text/html", body: pageHtml(theme, width).replace("</body>", `<script>${haElements(icons)}${script}</script><script src="ha-f1-card.js"></script></body>`) });

@@ -96,6 +96,48 @@ test("every circuit is drawn, inside its frame", () => {
   assert.equal(f1.f1CircuitDetailed("bahrain"), false);
 });
 
+test("the header draws every circuit inside the banner, with the lights and with the pits' sign", () => {
+  for (const id of [...Object.keys(f1.F1_CIRCUITS), null]) {
+    for (const wide of [false, true]) {
+      for (const o of [{}, { lit: 3 }, { pit: true }]) {
+        const { svg, at, w } = f1.f1Header(id, { wide, ...o });
+        assert.doesNotMatch(svg, /NaN|undefined|null/, `${id}`);
+        const sign = /<rect x="([\d.-]+)" y="([\d.-]+)" width="34"/.exec(svg);
+        if (sign) assert.ok(Number(sign[1]) >= 0 && Number(sign[1]) + 34 <= w && Number(sign[2]) >= 0 && Number(sign[2]) + 19 <= 86, `${id}: the sign inside`);
+        if (!id) continue;
+        const { pts } = f1.F1_CIRCUITS[id];
+        for (let i = 0; i < pts.length; i += 2) {
+          const [x, y] = at(pts[i] * 10, pts[i + 1] * 10);
+          assert.ok(x >= 0 && x <= w && y >= (o.lit ? 32 : 12) && y <= 76, `${id}: ${x}, ${y}`);
+        }
+      }
+    }
+  }
+});
+
+test("the start lights: one more a day over the last five", () => {
+  const day = 864e5;
+  assert.deepEqual([74, 6, 5.5, 4.5, 3.5, 2.5, 1.5, 0.1, 0, -1].map((d) => f1.f1Lights(d * day, 0)), [0, 0, 1, 2, 3, 4, 5, 5, 0, 0]);
+  assert.equal(f1.f1Lights(null, 0), 0);
+});
+
+test("the header: the lights before the race, the flag's colour during it, the sign in the pits", async () => {
+  const banner = (c) => /<div class="banner[\s\S]*?<div class="ground">/.exec(c.html())[0];
+  const far = await make("f1-card", "before");
+  assert.match(banner(far), /class="cf"/);
+  assert.doesNotMatch(banner(far), /class="rig"|class="trk f-/);
+  const { hass } = makeHass("before");
+  const race = hass.states["sensor.f1_next_race"];
+  const soon = new Date(makeHass("before").now + 3.5 * 864e5).toISOString();
+  const near = await make("f1-mini-card", "before", { states: { ...hass.states, "sensor.f1_next_race": { ...race, state: soon, attributes: { ...race.attributes, race_start_utc: soon } } } });
+  assert.equal(banner(near).match(/<g class="on">/g).length, 3);
+  const live = await make("f1-card", "race");
+  assert.match(banner(live), /class="trk f-green"/);
+  assert.match(banner(live), /class="cloth f-green"/);
+  assert.match(banner(far), /class="cloth"/);
+  assert.match(show(live, "pits"), /class="pit"/);
+});
+
 test("before the weekend: the first tab, the countdown, the circuit and its panels", async () => {
   const c = await make("f1-card", "before");
   assert.match(c.html(), /data-tab="info"[^>]*aria-selected="true"/);
