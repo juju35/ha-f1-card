@@ -75,6 +75,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - `circuits-data.js` comes from the F1 Sensor integration (MIT): keep its notice.
 - `header.js` draws the header from the same outlines: the next race's circuit laid flat, the start lights over the last five days, the flag flying behind it, its colour and the cars during a session. No file of the repository is loaded at run time.
 - Tests evaluate the bundle, not a source file.
+- `npm run build` ends with `scripts/minify.mjs` (esbuild): what is released and captured is minified, never the sources or what the unit tests read.
 
 ## Photos and logos
 - Drivers' photos and team logos are Formula 1's: the card loads them from Formula 1's server at the addresses the integration gives. **Never store one in this repository**, nor show one in a screenshot (the helmets and the letters are drawn there; the mock drivers are invented).
