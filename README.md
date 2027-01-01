@@ -126,7 +126,7 @@ The full card is as wide as its section allows: on a wide dashboard, give it the
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (night with a dark theme, day with a light one), `day` or `night` |
-| `animations` | boolean | `true` | Both: the cars glide from one position to the next |
+| `animations` | boolean | `true` | Both: the cars glide from one position to the next. `false` stops everything that moves in this card, its transitions too |
 | `device` | string | the first one | Both, with several entries of the integration: a device of the one to show |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
